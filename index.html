@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UD8 - Demolizioni e Scavi: Selezione Card</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .instructions {
+            background: #f7fafc;
+            border-left: 4px solid #4299e1;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 4px;
+        }
+
+        .instructions h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .instructions p {
+            color: #4a5568;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .scenario-section {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .scenario-section h2 {
+            color: #2d3748;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .scenario-subtitle {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border: 3px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card:hover {
+            border-color: #4299e1;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .card.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+            font-weight: 600;
+        }
+
+        .card.correct {
+            background: #c6f6d5;
+            border-color: #48bb78;
+            color: #22543d;
+            font-weight: 600;
+        }
+
+        .card.wrong {
+            background: #fed7d7;
+            border-color: #f56565;
+            color: #742a2a;
+            font-weight: 600;
+        }
+
+        .card.missed {
+            background: #fef5e7;
+            border-color: #f6ad55;
+            color: #744210;
+            font-weight: 600;
+        }
+
+        .card-text {
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .verify-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results {
+            display: none;
+            background: #f7fafc;
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .results h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .final-score {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .final-score h2 {
+            font-size: 56px;
+            margin-bottom: 10px;
+        }
+
+        .final-score p {
+            font-size: 20px;
+            opacity: 0.9;
+        }
+
+        .scenario-result {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #cbd5e0;
+        }
+
+        .scenario-result h4 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .result-item {
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-item.correct {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .result-item.wrong {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .result-item.missed {
+            background: #fef5e7;
+            color: #744210;
+        }
+
+        .result-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .note {
+            background: #ebf8ff;
+            border-left: 4px solid #4299e1;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #2c5282;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏗️ UD8 - Demolizioni e Scavi</h1>
+            <p>Seleziona le card corrette per ogni scenario</p>
+        </div>
+
+        <div class="content">
+            <div class="instructions">
+                <h3>📋 Istruzioni</h3>
+                <p><strong>Obiettivo:</strong> Seleziona le card corrette cliccandoci sopra. Le card selezionate cambieranno colore.</p>
+                <p><strong>Scenario 1:</strong> Seleziona le 4 tipologie di demolizione previste dalla normativa.</p>
+                <p><strong>Scenario 2:</strong> Seleziona i 6 rischi specifici delle demolizioni secondo il D.Lgs. 81/2008.</p>
+                <p><strong>Nota:</strong> Puoi deselezionare una card cliccandoci di nuovo. Al termine clicca "Verifica Risultati".</p>
+            </div>
+
+            <!-- SCENARIO 1 -->
+            <div class="scenario-section">
+                <h2>📐 Scenario 1: Tipologie di Demolizione</h2>
+                <p class="scenario-subtitle">Seleziona le 4 tipologie corrette tra le 8 proposte</p>
+                <div class="cards-grid" id="scenario1"></div>
+            </div>
+
+            <!-- SCENARIO 2 -->
+            <div class="scenario-section">
+                <h2>⚠️ Scenario 2: Rischi Specifici nelle Demolizioni</h2>
+                <p class="scenario-subtitle">Seleziona i 6 rischi principali tra gli 8 proposti</p>
+                <div class="cards-grid" id="scenario2"></div>
+            </div>
+
+            <div class="verify-container">
+                <button class="btn-primary" id="verifyBtn" onclick="verifyResults()">
+                    ✓ Verifica Risultati
+                </button>
+            </div>
+
+            <div class="results" id="results"></div>
+        </div>
+    </div>
+
+    <script>
+        // Dati degli scenari
+        const scenarios = {
+            scenario1: {
+                title: "Tipologie di Demolizione",
+                cards: [
+                    { id: 1, text: "Demolizioni manuali", correct: true },
+                    { id: 2, text: "Demolizioni meccaniche", correct: true },
+                    { id: 3, text: "Demolizioni controllate", correct: true },
+                    { id: 4, text: "Demolizioni per esplosione", correct: true },
+                    { id: 5, text: "Demolizioni termiche", correct: false },
+                    { id: 6, text: "Demolizioni chimiche", correct: false },
+                    { id: 7, text: "Demolizioni idrauliche", correct: false },
+                    { id: 8, text: "Demolizioni pneumatiche", correct: false }
+                ],
+                correctCount: 4
+            },
+            scenario2: {
+                title: "Rischi Specifici nelle Demolizioni",
+                cards: [
+                    { id: 1, text: "Crolli improvvisi", correct: true },
+                    { id: 2, text: "Cadute materiali", correct: true },
+                    { id: 3, text: "Investimento da mezzi", correct: true },
+                    { id: 4, text: "Polveri", correct: true },
+                    { id: 5, text: "Rumore e vibrazioni", correct: true },
+                    { id: 6, text: "Rischio elettrico", correct: true },
+                    { id: 7, text: "Rischio biologico", correct: false },
+                    { id: 8, text: "Radiazioni ionizzanti", correct: false }
+                ],
+                correctCount: 6
+            }
+        };
+
+        let selectedCards = {
+            scenario1: new Set(),
+            scenario2: new Set()
+        };
+
+        // Inizializzazione
+        function init() {
+            renderScenario('scenario1');
+            renderScenario('scenario2');
+        }
+
+        function renderScenario(scenarioId) {
+            const container = document.getElementById(scenarioId);
+            const scenario = scenarios[scenarioId];
+
+            // Shuffle cards
+            const shuffled = [...scenario.cards].sort(() => Math.random() - 0.5);
+
+            container.innerHTML = '';
+            shuffled.forEach(card => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card';
+                cardEl.dataset.id = card.id;
+                cardEl.dataset.scenario = scenarioId;
+                cardEl.innerHTML = `<div class="card-text">${card.text}</div>`;
+                
+                cardEl.addEventListener('click', () => toggleCard(scenarioId, card.id, cardEl));
+                
+                container.appendChild(cardEl);
+            });
+        }
+
+        function toggleCard(scenarioId, cardId, cardElement) {
+            if (selectedCards[scenarioId].has(cardId)) {
+                selectedCards[scenarioId].delete(cardId);
+                cardElement.classList.remove('selected');
+            } else {
+                selectedCards[scenarioId].add(cardId);
+                cardElement.classList.add('selected');
+            }
+        }
+
+        function verifyResults() {
+            let totalCorrect = 0;
+            let totalPossible = 0;
+            let scenarioResults = {};
+
+            // Verifica entrambi gli scenari
+            ['scenario1', 'scenario2'].forEach(scenarioId => {
+                const scenario = scenarios[scenarioId];
+                const selected = selectedCards[scenarioId];
+                
+                let correct = 0;
+                let wrong = 0;
+                let missed = 0;
+
+                const details = scenario.cards.map(card => {
+                    const isSelected = selected.has(card.id);
+                    const isCorrect = card.correct;
+
+                    let status;
+                    if (isSelected && isCorrect) {
+                        correct++;
+                        status = 'correct';
+                    } else if (isSelected && !isCorrect) {
+                        wrong++;
+                        status = 'wrong';
+                    } else if (!isSelected && isCorrect) {
+                        missed++;
+                        status = 'missed';
+                    } else {
+                        status = 'neutral';
+                    }
+
+                    // Colora le card
+                    const cardEl = document.querySelector(`[data-scenario="${scenarioId}"][data-id="${card.id}"]`);
+                    if (cardEl) {
+                        cardEl.classList.remove('selected');
+                        if (status !== 'neutral') {
+                            cardEl.classList.add(status);
+                        }
+                        cardEl.style.pointerEvents = 'none';
+                    }
+
+                    return { ...card, status };
+                });
+
+                totalCorrect += correct;
+                totalPossible += scenario.correctCount;
+
+                scenarioResults[scenarioId] = {
+                    title: scenario.title,
+                    correct,
+                    wrong,
+                    missed,
+                    total: scenario.correctCount,
+                    details
+                };
+            });
+
+            showResults(totalCorrect, totalPossible, scenarioResults);
+            
+            // Disabilita il pulsante
+            document.getElementById('verifyBtn').disabled = true;
+        }
+
+        function showResults(correct, total, scenarioResults) {
+            const resultsDiv = document.getElementById('results');
+            const percentage = Math.round((correct / total) * 100);
+
+            let evaluation = '';
+            if (percentage === 100) evaluation = '🏆 Perfetto! Tutte le risposte corrette!';
+            else if (percentage >= 80) evaluation = '✅ Ottimo! Buona conoscenza delle demolizioni.';
+            else if (percentage >= 60) evaluation = '👍 Sufficiente, ma rivedi alcuni concetti.';
+            else evaluation = '⚠️ Insufficiente. Studia meglio gli artt. 150-156 D.Lgs. 81/2008.';
+
+            let html = `
+                <div class="final-score">
+                    <h2>${correct} / ${total}</h2>
+                    <p>${evaluation}</p>
+                    <p style="font-size: 18px; margin-top: 10px;">Punteggio: ${percentage}%</p>
+                </div>
+            `;
+
+            // Dettagli per scenario
+            Object.entries(scenarioResults).forEach(([scenarioId, data]) => {
+                html += `
+                    <div class="scenario-result">
+                        <h4>${data.title}</h4>
+                        <p style="color: #718096; font-size: 14px; margin-bottom: 15px;">
+                            ✓ Corrette: ${data.correct} | ✗ Sbagliate: ${data.wrong} | ○ Mancate: ${data.missed}
+                        </p>
+                        <div class="result-grid">
+                `;
+
+                data.details.forEach(card => {
+                    if (card.status === 'correct') {
+                        html += `
+                            <div class="result-item correct">
+                                <span class="result-icon">✓</span>
+                                <span>${card.text}</span>
+                            </div>
+                        `;
+                    } else if (card.status === 'wrong') {
+                        html += `
+                            <div class="result-item wrong">
+                                <span class="result-icon">✗</span>
+                                <span>${card.text} (selezionata erroneamente)</span>
+                            </div>
+                        `;
+                    } else if (card.status === 'missed') {
+                        html += `
+                            <div class="result-item missed">
+                                <span class="result-icon">○</span>
+                                <span>${card.text} (non selezionata)</span>
+                            </div>
+                        `;
+                    }
+                });
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                <div class="note">
+                    <strong>📚 Riferimenti normativi:</strong><br>
+                    • Art. 150-156 D.Lgs. 81/2008 - Lavori di demolizione<br>
+                    • Allegato XVIII - Lavori di costruzione e demolizione<br>
+                    • Linee guida INAIL 2024 su gestione scavi e rischio seppellimento
+                </div>
+            `;
+
+            resultsDiv.innerHTML = html;
+            resultsDiv.classList.add('active');
+        }
+
+        // Start
+        init();
+    </script>
+</body>
+</html>
